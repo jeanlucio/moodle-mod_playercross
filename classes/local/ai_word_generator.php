@@ -124,7 +124,8 @@ class ai_word_generator {
      * @param int $count Number of words to request.
      * @param \context $context Context of the activity requesting generation.
      * @return int Number of words saved as pending.
-     * @throws \moodle_exception If no AI source is available or every attempt fails.
+     * @throws \moodle_exception If the user has not accepted the AI usage policy, no AI source is
+     *         available, or every attempt fails.
      */
     public static function generate_and_save(
         \stdClass $instance,
@@ -133,6 +134,7 @@ class ai_word_generator {
         int $count,
         \context $context
     ): int {
+        ai_policy::require_agreed($userid);
         \core_php_time_limit::raise(self::TIME_LIMIT_SECONDS);
 
         $existingwords = words_repository::get_all_word_texts((int)$instance->id);

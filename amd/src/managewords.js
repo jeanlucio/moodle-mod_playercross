@@ -27,7 +27,9 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-define(['core/modal_save_cancel', 'core/modal_events', 'core/str'], function(ModalSaveCancel, ModalEvents, Str) {
+define([
+    'core/modal_save_cancel', 'core/modal_events', 'core/str', 'mod_playercross/ai_policy'
+], (ModalSaveCancel, ModalEvents, Str, AiPolicy) => {
     'use strict';
 
     let bulkForm = null;
@@ -198,12 +200,12 @@ define(['core/modal_save_cancel', 'core/modal_events', 'core/str'], function(Mod
     };
 
     /**
-     * Disables the AI-generate button and swaps its label to a spinner + "Generating…"
-     * the moment the form is actually submitted (native browser validation on the
-     * required topic field has already passed by the time 'submit' fires, so this never
-     * shows on a blocked, invalid submission). The button never needs to be restored:
-     * this form does a real page reload, not an AJAX call, so the whole page — button
-     * included — is replaced once the server responds.
+     * Asks for the site's AI usage policy, then disables the AI-generate button, swaps its
+     * label to a spinner + "Generating…" and sends the form (native browser validation on
+     * the required topic field has already passed by the time 'submit' fires, so this never
+     * shows on a blocked, invalid submission). Declining the policy leaves the form as it
+     * was. The button never needs to be restored: this form does a real page reload, not an
+     * AJAX call, so the whole page — button included — is replaced once the server responds.
      */
     const initAiGenerate = () => {
         const form = document.getElementById('playercross-ai-generate-form');
@@ -212,11 +214,16 @@ define(['core/modal_save_cancel', 'core/modal_events', 'core/str'], function(Mod
             return;
         }
 
-        form.addEventListener('submit', () => {
+        form.addEventListener('submit', async(event) => {
+            event.preventDefault();
+            if (!await AiPolicy.ensure()) {
+                return;
+            }
             btn.disabled = true;
             btn.setAttribute('aria-busy', 'true');
             btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>` +
                 btn.dataset.generatinglabel;
+            form.submit();
         });
     };
 

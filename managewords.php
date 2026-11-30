@@ -175,7 +175,9 @@ if (optional_param('generateai', 0, PARAM_BOOL)) {
                 $notificationtype = 'warning';
             }
         } catch (\moodle_exception $e) {
-            $notification = get_string('aigenerateerror', 'mod_playercross');
+            $notification = $e->errorcode === 'error_aipolicy'
+                ? $e->getMessage()
+                : get_string('aigenerateerror', 'mod_playercross');
             $notificationtype = 'error';
         }
     }
@@ -272,6 +274,10 @@ $PAGE->set_url('/mod/playercross/managewords.php', ['id' => $cm->id]);
 $PAGE->set_title(get_string('managewordslabel', 'mod_playercross'));
 $PAGE->set_heading($course->fullname);
 $PAGE->set_pagelayout('incourse');
+// The AI form asks for the site's AI usage policy before its first request.
+$PAGE->requires->js_call_amd('mod_playercross/ai_policy', 'init', [
+    \mod_playercross\local\ai_policy::agreed((int) $USER->id),
+]);
 $PAGE->requires->js_call_amd('mod_playercross/managewords', 'init');
 
 $templatecontext = [

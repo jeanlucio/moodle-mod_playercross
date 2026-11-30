@@ -73,6 +73,7 @@ $string['drawcountcolumnlabel'] = 'Times drawn as mystery phrase';
 $string['editwordbutton'] = 'Edit';
 $string['editwordlabel'] = 'Edit word';
 $string['eligiblewordscount'] = 'Eligible words in the pool for this range: {$a}.';
+$string['error_aipolicy'] = 'You have not accepted this site\'s AI usage policy yet. Reload the page and accept it to use the AI features.';
 $string['error_atleastonesource'] = 'Select at least one word source.';
 $string['error_completionrounds'] = 'Required rounds must be at least 1.';
 $string['error_cooldown'] = 'Cooldown must be 0 or a positive value.';

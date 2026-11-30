@@ -73,6 +73,7 @@ $string['drawcountcolumnlabel'] = 'Vezes sorteada como frase-mistério';
 $string['editwordbutton'] = 'Editar';
 $string['editwordlabel'] = 'Editar palavra';
 $string['eligiblewordscount'] = 'Palavras elegíveis no banco para este intervalo: {$a}.';
+$string['error_aipolicy'] = 'Você ainda não aceitou a política de uso de IA deste site. Recarregue a página e aceite-a para usar os recursos de IA.';
 $string['error_atleastonesource'] = 'Selecione ao menos uma fonte de palavras.';
 $string['error_completionrounds'] = 'O número de rodadas exigidas deve ser ao menos 1.';
 $string['error_cooldown'] = 'O intervalo deve ser 0 ou um valor positivo.';
