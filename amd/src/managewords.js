@@ -28,8 +28,8 @@
  */
 
 define([
-    'core/modal_save_cancel', 'core/modal_events', 'core/str', 'mod_playercross/ai_policy'
-], (ModalSaveCancel, ModalEvents, Str, AiPolicy) => {
+    'core/modal_save_cancel', 'core/modal_events', 'core/notification', 'core/str', 'mod_playercross/ai_policy'
+], (ModalSaveCancel, ModalEvents, Notification, Str, AiPolicy) => {
     'use strict';
 
     let bulkForm = null;
@@ -90,7 +90,7 @@ define([
             modal.getRoot().on(ModalEvents.save, () => onConfirm());
             modal.show();
         } catch (error) {
-            window.console.error(error);
+            Notification.exception(error);
         }
     };
 
