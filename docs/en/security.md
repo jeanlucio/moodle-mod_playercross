@@ -20,7 +20,9 @@ as a fallback, through Moodle's own core AI subsystem (`core_ai`), which routes 
 provider the site administrator has configured. PlayerCross never contacts an AI provider
 directly; the request and its disclosure/consent are entirely owned by `local_aihub` or by
 `core_ai`. If neither is installed or configured, the AI word source is unavailable and every
-other feature keeps working normally.
+other feature keeps working normally. In a course (or activity) whose "Allow AI tools for this course" setting
+is off (Moodle 5.1+), generation is not offered and nothing is sent to any source, the AI Hub
+included.
 
 * **Cost:** None required by PlayerCross itself. If used, any cost is whatever the underlying
   provider charges through a `local_aihub` BYOK key, or nothing at all via a free/institutional

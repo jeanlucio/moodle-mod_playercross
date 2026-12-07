@@ -28,6 +28,7 @@ $string['actionscolumnlabel'] = 'Actions';
 $string['activewordscountterm'] = '{$a} words active as a term.';
 $string['activewordscounttheme'] = '{$a} words active as the theme concept.';
 $string['addwordbutton'] = 'Add word';
+$string['aidisabledincourse'] = 'The AI tools are turned off in this course.';
 $string['aigeneratebutton'] = 'Generate with AI';
 $string['aigeneratecount'] = 'Number of words';
 $string['aigeneratecounthint'] = 'Higher counts may take longer: the system makes several AI calls in a row to complete the request.';

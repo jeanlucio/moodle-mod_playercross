@@ -84,20 +84,48 @@ class ai_word_generator {
     private const TIME_LIMIT_SECONDS = 600;
 
     /**
-     * Returns true when an AI source (hub key or core_ai) is available.
+     * Returns true when an AI source (hub key or core_ai) is available to this activity.
      *
-     * local_aihub is a site-wide BYOK service with no per-course scoping of its own, so
-     * only the core_ai path needs the activity's context to honour a course/module-level
-     * "Enable AI tools" override.
+     * An activity whose course (or the activity itself) has the AI tools turned off has none,
+     * whatever source the site offers.
      *
      * @param \context $context Context of the activity checking availability.
      * @return bool
      */
     public static function has_key(\context $context): bool {
+        if (!self::enabled_in_context($context)) {
+            return false;
+        }
         if (class_exists(\local_aihub\ai::class) && \local_aihub\ai::is_available()) {
             return true;
         }
-        return self::has_core_ai($context);
+        return self::has_core_ai();
+    }
+
+    /**
+     * Tells whether the course (or the activity) of a context has the AI tools turned on.
+     *
+     * The switch says whether the course accepts AI tools at all, whoever provides them, so it
+     * holds for the AI Hub as well as for core_ai: the hub never learns which course a request
+     * comes from and cannot check it itself. Core answers from Moodle 5.1; before it there is no
+     * such switch and the answer is yes.
+     *
+     * @param \context $context Context of the activity.
+     * @return bool
+     */
+    public static function enabled_in_context(\context $context): bool {
+        if (!class_exists(\core_ai\manager::class) || !class_exists(\core_ai\aiactions\generate_text::class)) {
+            return true;
+        }
+        try {
+            $manager = \core\di::get(\core_ai\manager::class);
+        } catch (\Throwable $e) {
+            return true;
+        }
+        if (!method_exists($manager, 'is_action_enabled_in_context')) {
+            return true;
+        }
+        return (bool) $manager->is_action_enabled_in_context($context, \core_ai\aiactions\generate_text::class);
     }
 
     /**
@@ -124,8 +152,8 @@ class ai_word_generator {
      * @param int $count Number of words to request.
      * @param \context $context Context of the activity requesting generation.
      * @return int Number of words saved as pending.
-     * @throws \moodle_exception If the user has not accepted the AI usage policy, no AI source is
-     *         available, or every attempt fails.
+     * @throws \moodle_exception If the AI tools are turned off in the activity's course, the user
+     *         has not accepted the AI usage policy, no AI source is available, or every attempt fails.
      */
     public static function generate_and_save(
         \stdClass $instance,
@@ -134,6 +162,10 @@ class ai_word_generator {
         int $count,
         \context $context
     ): int {
+        // Checked here as well as before the form is shown: the form can be posted directly.
+        if (!self::enabled_in_context($context)) {
+            throw new \moodle_exception('aidisabledincourse', 'mod_playercross');
+        }
         ai_policy::require_agreed($userid);
         \core_php_time_limit::raise(self::TIME_LIMIT_SECONDS);
 
@@ -368,7 +400,7 @@ class ai_word_generator {
             }
         }
 
-        if (self::has_core_ai($context)) {
+        if (self::has_core_ai()) {
             $result = self::call_core_ai($prompt, $context);
             if ($result['success'] || !empty($result['message'])) {
                 return $result;
@@ -379,13 +411,11 @@ class ai_word_generator {
     }
 
     /**
-     * Returns true when the Moodle core_ai subsystem has a text-generation provider
-     * available and, on Moodle versions that support it, not disabled for this context.
+     * Returns true when the Moodle core_ai subsystem has a text-generation provider enabled.
      *
-     * @param \context $context Context of the activity checking availability.
      * @return bool
      */
-    protected static function has_core_ai(\context $context): bool {
+    protected static function has_core_ai(): bool {
         if (
             !class_exists(\core_ai\manager::class)
             || !class_exists(\core_ai\aiactions\generate_text::class)
@@ -397,43 +427,16 @@ class ai_word_generator {
             $actionclass = \core_ai\aiactions\generate_text::class;
             $manager = \core\di::get(\core_ai\manager::class);
             $providers = $manager->get_providers_for_actions([$actionclass], true);
-            if (empty($providers[$actionclass])) {
-                return false;
-            }
-            return self::action_enabled_in_context($manager, $context, $actionclass);
+            return !empty($providers[$actionclass]);
         } catch (\Throwable $e) {
             return false;
         }
     }
 
     /**
-     * Checks the per-course/per-module "Enable AI tools" override, when the running Moodle
-     * version supports it.
-     *
-     * core_ai\manager::is_action_enabled_in_context() was added to Moodle core after 4.5
-     * (course.enableaitools / course_modules.enableaitools do not exist on 4.5, so the method
-     * itself is undefined there). This plugin supports 4.5+5.x, so the check is skipped —
-     * never blocking — on versions where the method does not exist, exactly like every other
-     * class_exists()/method_exists() guarded integration in this codebase.
-     *
-     * @param \core_ai\manager $manager The AI manager instance.
-     * @param \context $context Context of the activity requesting generation.
-     * @param string $actionclass Fully qualified AI action class name.
-     * @return bool
-     */
-    protected static function action_enabled_in_context(
-        \core_ai\manager $manager,
-        \context $context,
-        string $actionclass
-    ): bool {
-        if (!method_exists($manager, 'is_action_enabled_in_context')) {
-            return true;
-        }
-        return $manager->is_action_enabled_in_context($context, $actionclass);
-    }
-
-    /**
      * Generates text via the Moodle core_ai subsystem (institutional fallback).
+     *
+     * The course's switch for the AI tools was checked by generate_and_save() before any source.
      *
      * @param string $prompt The prompt text.
      * @param \context $context Context of the activity requesting generation.
@@ -447,7 +450,7 @@ class ai_word_generator {
             $manager = \core\di::get(\core_ai\manager::class);
             $providers = $manager->get_providers_for_actions([$actionclass], true);
 
-            if (empty($providers[$actionclass]) || !self::action_enabled_in_context($manager, $context, $actionclass)) {
+            if (empty($providers[$actionclass])) {
                 return ['success' => false, 'message' => '', 'data' => '', 'provider' => ''];
             }
 

@@ -175,7 +175,7 @@ if (optional_param('generateai', 0, PARAM_BOOL)) {
                 $notificationtype = 'warning';
             }
         } catch (\moodle_exception $e) {
-            $notification = $e->errorcode === 'error_aipolicy'
+            $notification = in_array($e->errorcode, ['aidisabledincourse', 'error_aipolicy'], true)
                 ? $e->getMessage()
                 : get_string('aigenerateerror', 'mod_playercross');
             $notificationtype = 'error';

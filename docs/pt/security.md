@@ -21,7 +21,9 @@ o plugin estiver instalado — ou, como alternativa, através do subsistema de I
 nunca contata um provedor de IA diretamente; a requisição e sua divulgação/consentimento são
 inteiramente de responsabilidade do `local_aihub` ou do `core_ai`. Se nenhum dos dois estiver
 instalado ou configurado, a fonte de palavras por IA fica indisponível e todas as demais
-funcionalidades continuam funcionando normalmente.
+funcionalidades continuam funcionando normalmente. Num curso (ou atividade) com a opção "Ativar
+ferramentas de IA" desligada (Moodle 5.1+), a geração não é oferecida e nada é enviado a fonte
+nenhuma, o AI Hub incluído.
 
 * **Custo:** Nenhum é exigido pelo próprio PlayerCross. Se usada, qualquer custo é o que o
   provedor cobrar através de uma chave BYOK no `local_aihub`, ou nenhum custo via um provedor
