@@ -15,13 +15,13 @@ matriz completa (Moodle 4.5 → 5.x, PostgreSQL e MariaDB).
 | `lib_reset_userdata_test.php` | 4 |
 | `lib_supports_test.php` | 2 |
 | `completion/custom_completion_test.php` | 7 |
-| `privacy/provider_test.php` | 21 |
+| `privacy/provider_test.php` | 22 |
 | `lib_update_grades_test.php` | 9 |
 | `mod_form_test.php` | 5 |
 | `lib_grade_item_update_test.php` | 2 |
 | `db_upgrade_test.php` | 3 |
 | `uninstall_test.php` | 2 |
-| **Subtotal** | **73** |
+| **Subtotal** | **74** |
 
 ### Testes de Lógica de Negócio (`tests/local/`)
 
@@ -35,13 +35,14 @@ matriz completa (Moodle 4.5 → 5.x, PostgreSQL e MariaDB).
 | `hud_service_test.php` | 30 |
 | `intro_service_test.php` | 5 |
 | `puzzle_builder_test.php` | 9 |
-| `ranking_service_test.php` | 9 |
+| `ranking_preferences_test.php` | 4 |
+| `ranking_service_test.php` | 13 |
 | `round_presenter_test.php` | 61 |
 | `round_service_test.php` | 67 |
-| `view_page_service_test.php` | 40 |
+| `view_page_service_test.php` | 45 |
 | `word_normalizer_test.php` | 38 |
 | `words_repository_test.php` | 67 |
-| **Subtotal** | **389** |
+| **Subtotal** | **402** |
 
 ### Testes de Web Services (`tests/external/`)
 
@@ -58,7 +59,7 @@ matriz completa (Moodle 4.5 → 5.x, PostgreSQL e MariaDB).
 | `submit_final_guess_test.php` | 7 |
 | **Subtotal** | **56** |
 
-| **Total Geral** | **518** |
+| **Total Geral** | **532** |
 
 ```bash
 vendor/bin/phpunit --testsuite mod_playercross
@@ -73,9 +74,9 @@ vendor/bin/phpunit --testsuite mod_playercross
 | `mod_playercross_smoke.feature` | 1 |
 | `mod_playercross_gameplay.feature` | 15 |
 | `mod_playercross_playerhud.feature` | 4 |
-| `mod_playercross_reports.feature` | 5 |
+| `mod_playercross_reports.feature` | 6 |
 | `mod_playercross_settings.feature` | 5 |
 | `mod_playercross_toolbar.feature` | 9 |
-| **Subtotal** | **39** |
+| **Subtotal** | **40** |
 
 [Detalhamento completo teste a teste e tabela de cobertura →]({{ '/testing-pt.html' | relative_url }})

@@ -250,6 +250,7 @@ class mod_playercross_mod_form extends moodleform_mod {
         );
         $mform->setType('show_ranking', PARAM_INT);
         $mform->setDefault('show_ranking', 1);
+        $mform->addHelpButton('show_ranking', 'show_ranking', 'mod_playercross');
 
         $mform->addElement(
             'select',

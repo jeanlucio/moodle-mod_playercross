@@ -1,0 +1,43 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_playercross/ranking_notice
+
+    Tells a student, once, that they are now in the class ranking and their classmates see their name, with a way to
+    stay anonymous instead. "Got it" only closes the notice: the name was already recorded as shown when it rendered.
+
+    Example context (json):
+    {
+        "rankingnoticetext": "You are now in the ranking of this activity. Your classmates see your name and your points.",
+        "rankingnoticehide": "Stay anonymous",
+        "rankingnoticeok": "Got it",
+        "rankingnoticeaction": "https://example.com/mod/playercross/ranking.php",
+        "rankingnoticecmid": 1,
+        "rankingnoticesesskey": "abc123"
+    }
+}}
+<div class="alert alert-info alert-dismissible fade show pc-ranking-notice" data-region="playercross-ranking-notice">
+    <p>{{rankingnoticetext}}</p>
+    <form method="post" action="{{rankingnoticeaction}}" class="pc-ranking-notice-actions">
+        <input type="hidden" name="id" value="{{rankingnoticecmid}}">
+        <input type="hidden" name="sesskey" value="{{rankingnoticesesskey}}">
+        <input type="hidden" name="anonymous" value="1">
+        <input type="hidden" name="returnto" value="view">
+        <button type="submit" class="btn btn-secondary">{{rankingnoticehide}}</button>
+        <button type="button" class="btn btn-primary" data-bs-dismiss="alert" data-dismiss="alert">{{rankingnoticeok}}</button>
+    </form>
+</div>

@@ -25,6 +25,7 @@
 
 require(__DIR__ . '/../../config.php');
 
+use mod_playercross\local\ranking_preferences;
 use mod_playercross\local\ranking_service;
 use mod_playercross\local\round_presenter;
 
@@ -41,12 +42,24 @@ if (empty($instance->show_ranking)) {
     redirect(new moodle_url('/mod/playercross/view.php', ['id' => $cm->id]));
 }
 
+// A student choosing whether classmates see their name, from this page or from the notice on the game page.
+$anonymous = optional_param('anonymous', null, PARAM_BOOL);
+if ($anonymous !== null) {
+    require_sesskey();
+    ranking_preferences::set_anonymous((int)$USER->id, (bool)$anonymous);
+    $returnpage = optional_param('returnto', '', PARAM_ALPHA) === 'view' ? 'view.php' : 'ranking.php';
+    redirect(new moodle_url('/mod/playercross/' . $returnpage, ['id' => $cm->id]));
+}
+
 $PAGE->set_url('/mod/playercross/ranking.php', ['id' => $cm->id]);
 $PAGE->set_title(get_string('ranking_title', 'mod_playercross') . ' — ' . format_string($instance->name));
 $PAGE->set_heading($course->fullname);
 $PAGE->set_pagelayout('incourse');
 
 $ranking = ranking_service::get_ranking($instance, $cm, (int)$USER->id);
+// Staff never appear in the ranking, so only a student is offered the choice about their name.
+$showchoice = !has_capability('mod/playercross:addinstance', $context);
+$isanonymous = ranking_preferences::is_anonymous((int)$USER->id);
 
 $templatecontext = [
     'activityname'          => format_string($instance->name, true, ['context' => $context]),
@@ -63,6 +76,13 @@ $templatecontext = [
     'rankingemptylabel'     => get_string('ranking_empty', 'mod_playercross'),
     'rankingtiebreaktext'   => get_string('ranking_tiebreak', 'mod_playercross'),
     'rankingscoringexplanation' => round_presenter::ranking_scoring_explanation($instance),
+    'showrankingchoice'     => $showchoice,
+    'rankingchoicetext'     => get_string($isanonymous ? 'rankingname_anonymous' : 'rankingname_visible', 'mod_playercross'),
+    'rankingchoicebutton'   => get_string($isanonymous ? 'rankingname_show' : 'rankingname_hide', 'mod_playercross'),
+    'rankingchoicevalue'    => $isanonymous ? 0 : 1,
+    'rankingchoiceaction'   => (new moodle_url('/mod/playercross/ranking.php'))->out(false),
+    'cmid'                  => (int)$cm->id,
+    'sesskey'               => sesskey(),
 ];
 
 echo $OUTPUT->header();

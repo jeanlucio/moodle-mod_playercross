@@ -241,6 +241,10 @@ final class ranking_service_test extends \advanced_testcase {
         $this->add_attempt($usera, 50);
         $this->add_attempt($userb, 40);
         $this->add_attempt($userc, 90);
+        // Every student kept their name, so the names prove which rows the group filter let through.
+        foreach ([$usera, $userb, $userc] as $user) {
+            ranking_preferences::set_anonymous((int)$user->id, false);
+        }
 
         $ranking = ranking_service::get_ranking($this->instance, $this->cm, $usera->id);
 
@@ -303,6 +307,10 @@ final class ranking_service_test extends \advanced_testcase {
         $this->add_attempt($userb, 40);
         $this->add_attempt($userc, 90);
         $this->add_attempt($userd, 10);
+        // Every student kept their name, so the names prove which rows the group filter let through.
+        foreach ([$usera, $userb, $userc, $userd] as $user) {
+            ranking_preferences::set_anonymous((int)$user->id, false);
+        }
 
         $ranking = ranking_service::get_ranking($this->instance, $this->cm, $usera->id);
 
@@ -366,5 +374,93 @@ final class ranking_service_test extends \advanced_testcase {
 
         $this->assertCount(1, $ranking['rows']);
         $this->assertSame('Ana Secret', $ranking['rows'][0]['fullname']);
+    }
+
+    /**
+     * Until a classmate is told about the ranking, the viewer sees them as an anonymous student, in the same place
+     * and with the same points; the viewer still reads their own name.
+     *
+     * @return void
+     */
+    public function test_get_ranking_shows_classmate_not_told_yet_as_anonymous(): void {
+        $viewer = $this->getDataGenerator()->create_user(['firstname' => 'Ana', 'lastname' => 'Viewer']);
+        $other = $this->getDataGenerator()->create_user(['firstname' => 'Bia', 'lastname' => 'Other']);
+        $this->add_attempt($other, 90);
+        $this->add_attempt($viewer, 40);
+
+        $ranking = ranking_service::get_ranking($this->instance, $this->cm, (int)$viewer->id);
+
+        $this->assertSame(get_string('ranking_anonymous', 'mod_playercross'), $ranking['rows'][0]['fullname']);
+        $this->assertSame(1, $ranking['rows'][0]['position']);
+        $this->assertSame(format_float(90, 2), $ranking['rows'][0]['totalscore']);
+        $this->assertSame(fullname($viewer), $ranking['rows'][1]['fullname']);
+    }
+
+    /**
+     * A classmate who was told and kept their name is named; one who chose to hide it stays anonymous.
+     *
+     * @return void
+     */
+    public function test_get_ranking_follows_each_classmate_choice(): void {
+        $viewer = $this->getDataGenerator()->create_user();
+        $kept = $this->getDataGenerator()->create_user();
+        $hidden = $this->getDataGenerator()->create_user();
+        $this->add_attempt($kept, 90);
+        $this->add_attempt($hidden, 80);
+        $this->add_attempt($viewer, 10);
+        ranking_preferences::set_anonymous((int)$kept->id, false);
+        ranking_preferences::set_anonymous((int)$hidden->id, true);
+
+        $ranking = ranking_service::get_ranking($this->instance, $this->cm, (int)$viewer->id);
+
+        $this->assertSame(fullname($kept), $ranking['rows'][0]['fullname']);
+        $this->assertSame(get_string('ranking_anonymous', 'mod_playercross'), $ranking['rows'][1]['fullname']);
+    }
+
+    /**
+     * A student outside the top who chose to hide their name still reads it on their own outsider row.
+     *
+     * @return void
+     */
+    public function test_get_ranking_outsider_row_names_the_viewer(): void {
+        for ($i = 0; $i < ranking_service::TOP_N; $i++) {
+            $this->add_attempt($this->getDataGenerator()->create_user(), 100);
+        }
+        $viewer = $this->getDataGenerator()->create_user();
+        $this->add_attempt($viewer, 1);
+        ranking_preferences::set_anonymous((int)$viewer->id, true);
+
+        $ranking = ranking_service::get_ranking($this->instance, $this->cm, (int)$viewer->id);
+
+        $this->assertTrue($ranking['hasoutsider']);
+        $this->assertSame(fullname($viewer), $ranking['outsiderrow']['fullname']);
+    }
+
+    /**
+     * A student is in the ranking once they finished a round, not before; staff never are.
+     *
+     * @return void
+     */
+    public function test_is_ranked(): void {
+        $context = \context_module::instance($this->cm->id);
+        $student = $this->getDataGenerator()->create_user();
+        $teacher = $this->getDataGenerator()->create_user();
+        $this->getDataGenerator()->enrol_user($student->id, $this->course->id, 'student');
+        $this->getDataGenerator()->enrol_user($teacher->id, $this->course->id, 'editingteacher');
+
+        $this->assertFalse(ranking_service::is_ranked($this->instance, $context, (int)$student->id));
+
+        $modgenerator = $this->getDataGenerator()->get_plugin_generator('mod_playercross');
+        $modgenerator->create_attempt($this->instance->id, $student->id, $this->theme->id, [
+            'completed' => 0,
+            'score' => 0,
+            'timefinished' => 0,
+        ]);
+        $this->assertFalse(ranking_service::is_ranked($this->instance, $context, (int)$student->id));
+
+        $this->add_attempt($student, 0);
+        $this->add_attempt($teacher, 100);
+        $this->assertTrue(ranking_service::is_ranked($this->instance, $context, (int)$student->id));
+        $this->assertFalse(ranking_service::is_ranked($this->instance, $context, (int)$teacher->id));
     }
 }

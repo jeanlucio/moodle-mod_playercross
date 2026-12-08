@@ -144,3 +144,38 @@ Feature: PlayerCross attempt history and ranking
     Then I should see "Ranking"
     And I should see "Ties are broken by fewer attempts used on average, then less time spent on average."
     And "tr.pc-ranking-you" "css_element" should exist
+
+  Scenario: A student is told once about the ranking and can stay anonymous to classmates
+    Given the following "users" exist:
+      | username | firstname | lastname | email                |
+      | student2 | Student   | Two      | student2@example.com |
+    And the following "course enrolments" exist:
+      | user     | course | role    |
+      | student2 | C1     | student |
+    And "student2" has already seen the playercross intro
+    And the following "activities" exist:
+      | activity    | course | name          | num_terms | theme_min_length | min_length | max_length | show_ranking |
+      | playercross | C1     | Cross Ranking | 1         | 6                | 3          | 15         | 1            |
+    And the following PlayerCross words exist in activity "Cross Ranking":
+      | word   |
+      | escola |
+      | livro  |
+    And the following PlayerCross attempts exist in activity "Cross Ranking":
+      | user     | word   | score  |
+      | student1 | escola | 100.00 |
+      | student2 | escola | 50.00  |
+    And I log in as "student1"
+    When I am on the "Cross Ranking" "playercross activity" page
+    Then I should see "You are now in the ranking of this activity"
+    And I press "Stay anonymous"
+    And I should not see "You are now in the ranking of this activity"
+    And I click on "a.pc-toolbar-btn[title=\"Ranking\"]" "css_element"
+    And I should see "Your classmates see you as \"Anonymous student\""
+    And I should see "Student One"
+    And I log out
+    And I log in as "student2"
+    And I am on the "Cross Ranking" "playercross activity" page
+    And I should see "You are now in the ranking of this activity"
+    And I click on "a.pc-toolbar-btn[title=\"Ranking\"]" "css_element"
+    And I should see "Anonymous student"
+    And I should not see "Student One"

@@ -883,4 +883,98 @@ final class view_page_service_test extends \advanced_testcase {
 
         $this->assertNotEmpty($pagedata['templatecontext']['reviewhint']);
     }
+
+    /**
+     * Records a finished round for the test student, the moment they enter the ranking.
+     *
+     * @param \stdClass $instance Activity instance.
+     * @param int $userid User id.
+     * @return void
+     */
+    private function finish_round(\stdClass $instance, int $userid): void {
+        $modgenerator = $this->getDataGenerator()->get_plugin_generator('mod_playercross');
+        $modgenerator->create_attempt($instance->id, $userid, 1);
+    }
+
+    /**
+     * A student who has not finished a round is not in the ranking yet, so nothing is said and nothing is recorded.
+     *
+     * @return void
+     */
+    public function test_build_page_data_no_ranking_notice_before_first_round(): void {
+        [$instance, $cm, $context] = $this->make_instance();
+
+        $ctx = view_page_service::build_page_data($cm, $instance, $context, (int)$this->user->id)['templatecontext'];
+
+        $this->assertFalse($ctx['showrankingnotice']);
+        $this->assertFalse(ranking_preferences::has_choice((int)$this->user->id));
+    }
+
+    /**
+     * The first visit after entering the ranking tells the student once and records that the name is shown; the
+     * next visit says nothing.
+     *
+     * @return void
+     */
+    public function test_build_page_data_tells_student_about_ranking_once(): void {
+        [$instance, $cm, $context] = $this->make_instance();
+        $this->finish_round($instance, (int)$this->user->id);
+
+        $ctx = view_page_service::build_page_data($cm, $instance, $context, (int)$this->user->id)['templatecontext'];
+
+        $this->assertTrue($ctx['showrankingnotice']);
+        $this->assertSame(get_string('rankingnotice', 'mod_playercross'), $ctx['rankingnoticetext']);
+        $this->assertSame((int)$cm->id, $ctx['rankingnoticecmid']);
+        $this->assertFalse(ranking_preferences::is_anonymous((int)$this->user->id));
+
+        $again = view_page_service::build_page_data($cm, $instance, $context, (int)$this->user->id)['templatecontext'];
+        $this->assertFalse($again['showrankingnotice']);
+    }
+
+    /**
+     * A student who already chose to stay anonymous in another activity is not told again, and stays anonymous.
+     *
+     * @return void
+     */
+    public function test_build_page_data_keeps_an_earlier_choice(): void {
+        [$instance, $cm, $context] = $this->make_instance();
+        $this->finish_round($instance, (int)$this->user->id);
+        ranking_preferences::set_anonymous((int)$this->user->id, true);
+
+        $ctx = view_page_service::build_page_data($cm, $instance, $context, (int)$this->user->id)['templatecontext'];
+
+        $this->assertFalse($ctx['showrankingnotice']);
+        $this->assertTrue(ranking_preferences::is_anonymous((int)$this->user->id));
+    }
+
+    /**
+     * With the ranking off nobody sees the student, so the notice is not shown and no choice is recorded.
+     *
+     * @return void
+     */
+    public function test_build_page_data_no_ranking_notice_when_ranking_off(): void {
+        [$instance, $cm, $context] = $this->make_instance(['show_ranking' => 0]);
+        $this->finish_round($instance, (int)$this->user->id);
+
+        $ctx = view_page_service::build_page_data($cm, $instance, $context, (int)$this->user->id)['templatecontext'];
+
+        $this->assertFalse($ctx['showrankingnotice']);
+        $this->assertFalse(ranking_preferences::has_choice((int)$this->user->id));
+    }
+
+    /**
+     * Staff never appear in the ranking, so a teacher who played a round is not told about it.
+     *
+     * @return void
+     */
+    public function test_build_page_data_no_ranking_notice_for_staff(): void {
+        [$instance, $cm, $context] = $this->make_instance();
+        $teacher = $this->getDataGenerator()->create_user();
+        $this->getDataGenerator()->enrol_user($teacher->id, $this->course->id, 'editingteacher');
+        $this->finish_round($instance, (int)$teacher->id);
+
+        $ctx = view_page_service::build_page_data($cm, $instance, $context, (int)$teacher->id)['templatecontext'];
+
+        $this->assertFalse($ctx['showrankingnotice']);
+    }
 }

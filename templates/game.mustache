@@ -143,7 +143,8 @@
         "gradingmethodinfo": "",
         "showgradesummary": false,
         "gradesummary": "",
-        "roundsplayedlabel_lobby": ""
+        "roundsplayedlabel_lobby": "",
+        "showrankingnotice": false
     }
 }}
 {{!
@@ -167,6 +168,9 @@
         {{> mod_playercross/words_status_ok}}
     {{/hasinactivewords}}
 {{/showwordsstatus}}
+{{#showrankingnotice}}
+    {{> mod_playercross/ranking_notice}}
+{{/showrankingnotice}}
 
 <div class="mod-playercross-game">
     <div class="pc-header">

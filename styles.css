@@ -116,6 +116,14 @@
     padding-block: 0.125rem;
 }
 
+.path-mod-playercross .pc-ranking-notice-actions,
+.path-mod-playercross .pc-ranking-choice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
 /*
  * Bootstrap 4's (Moodle 4.5) .form-check-input is position: absolute with a negative
  * margin-left, designed to sit under an adjacent .form-check-label's reserved

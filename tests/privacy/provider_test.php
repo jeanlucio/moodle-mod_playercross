@@ -31,6 +31,7 @@ use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
 use mod_playercross\local\intro_service;
+use mod_playercross\local\ranking_preferences;
 
 /**
  * Tests for the Privacy API provider.
@@ -69,6 +70,7 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         $this->assertContains('playercross_attempts', $keys);
         $this->assertContains('playercross_words', $keys);
         $this->assertContains(intro_service::get_preference_name(), $keys);
+        $this->assertContains(ranking_preferences::PREFERENCE, $keys);
     }
 
     /**
@@ -233,6 +235,22 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         $prefs = (array)$writer->get_user_preferences('mod_playercross');
         $this->assertCount(1, $prefs);
         $this->assertArrayHasKey(intro_service::get_preference_name(), $prefs);
+    }
+
+    /**
+     * The choice about the name in the ranking is exported once made, as whether the user is anonymous.
+     *
+     * @return void
+     */
+    public function test_export_user_preferences_ranking_choice(): void {
+        $user = $this->getDataGenerator()->create_user();
+        ranking_preferences::set_anonymous((int)$user->id, true);
+
+        provider::export_user_preferences($user->id);
+
+        $prefs = (array)writer::with_context(\context_system::instance())->get_user_preferences('mod_playercross');
+        $this->assertCount(1, $prefs);
+        $this->assertSame(get_string('yes'), $prefs[ranking_preferences::PREFERENCE]->value);
     }
 
     /**

@@ -42,7 +42,8 @@ class ranking_service {
      * the grade. Respects SEPARATEGROUPS: filters to members of the current user's group. Excludes anyone
      * who can manage the activity (editingteacher, manager) even if they have attempts of their
      * own — a teacher previewing the activity should not pollute the student-facing ranking.
-     * Returns up to TOP_N rows plus the current user's row when outside the top.
+     * Returns up to TOP_N rows plus the current user's row when outside the top. A student is named to the others
+     * only once they were told about the ranking and kept their name (see ranking_preferences).
      *
      * Filters out any still-open reservation (timefinished = 0): a round in progress or
      * abandoned without finishing has no real outcome yet and must not drag the average
@@ -96,29 +97,41 @@ class ranking_service {
 
         $records = $DB->get_records_sql($sql, $params);
 
+        // Only the top rows and the viewer's own are shown, so only their students' choice about the name is read.
+        $shown = [];
+        $position = 1;
+        foreach ($records as $record) {
+            if ($position <= self::TOP_N || (int)$record->id === $userid) {
+                $shown[$position] = $record;
+            }
+            $position++;
+        }
+        $named = ranking_preferences::named_among(
+            array_map(static fn(\stdClass $record): int => (int)$record->id, array_values($shown))
+        );
+
         $canviewfullnames = has_capability('moodle/site:viewfullnames', $context);
         $rows = [];
         $outsiderrow = null;
-        $position = 1;
 
-        foreach ($records as $record) {
+        foreach ($shown as $position => $record) {
             $iscurrent = ((int)$record->id === $userid);
+            // A student who has not chosen to show their name is anonymous to the others, and still reads their own.
+            $hidden = !$iscurrent && !isset($named[(int)$record->id]);
             $row = [
                 'position'      => $position,
-                'fullname'      => fullname($record, $canviewfullnames),
+                'fullname'      => $hidden
+                    ? get_string('ranking_anonymous', 'mod_playercross')
+                    : fullname($record, $canviewfullnames),
                 'totalscore'    => format_float((float)$record->totalscore, 2),
                 'iscurrentuser' => $iscurrent,
             ];
 
             if ($position <= self::TOP_N) {
                 $rows[] = $row;
-            }
-
-            if ($iscurrent && $position > self::TOP_N) {
+            } else {
                 $outsiderrow = $row;
             }
-
-            $position++;
         }
 
         return [
@@ -127,6 +140,29 @@ class ranking_service {
             'hasoutsider' => ($outsiderrow !== null),
             'isempty'     => empty($records),
         ];
+    }
+
+    /**
+     * Whether a user is in the activity's ranking: they finished at least one round and are not one of the staff the
+     * ranking leaves out (see get_ranking()).
+     *
+     * @param \stdClass $instance Activity instance record.
+     * @param \context_module $context Module context.
+     * @param int $userid User id.
+     * @return bool
+     */
+    public static function is_ranked(\stdClass $instance, \context_module $context, int $userid): bool {
+        global $DB;
+
+        if (has_capability('mod/playercross:addinstance', $context, $userid)) {
+            return false;
+        }
+
+        return $DB->record_exists_select(
+            'playercross_attempts',
+            'playercrossid = :instanceid AND userid = :userid AND timefinished > 0',
+            ['instanceid' => (int)$instance->id, 'userid' => $userid]
+        );
     }
 
     /**

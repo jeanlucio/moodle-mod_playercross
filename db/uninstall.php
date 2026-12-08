@@ -30,7 +30,8 @@
  * every table declared in db/install.xml and removes all admin settings, so
  * neither is repeated here. User preferences live in the core
  * {user_preferences} table, which core never touches, so the plugin must clean
- * its own here (currently just intro_service's site-wide "seen intro" flag).
+ * its own here: the "seen intro" flag (intro_service) and the ranking name choice
+ * (ranking_preferences).
  *
  * @return bool
  */
