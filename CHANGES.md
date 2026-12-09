@@ -5,6 +5,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [v1.1.0] — 2026-12-09
+
+### Changed
+- A student's name and points no longer reach classmates in the ranking before the student knows.
+  Until they are told, classmates see them as "Anonymous student", in the same place and with the
+  same points. The first time the student opens the game after entering the ranking, a notice says
+  what classmates see and offers to stay anonymous; the ranking page lets them change it later. The
+  choice is shared by every PlayerCross activity of the site. Students already in the ranking are
+  told on their next visit. The help of "Show ranking" explains this to the teacher.
+- Generating words with AI now shows the site's AI usage policy before the first request, as
+  Moodle's own AI features do, and the server refuses a request from a user who has not accepted it.
+
+### Fixed
+- Where a course or activity turns off "Allow AI tools for this course" (Moodle 5.1 and later), the
+  AI tools are no longer offered and the server refuses AI requests, whatever AI source the site
+  uses, the AI Hub included. Before, only Moodle's AI providers followed the setting.
+- A delete confirmation that cannot open now shows the error instead of doing nothing.
+
 ## [v1.0.9] — 2026-11-12
 
 ### Fixed
