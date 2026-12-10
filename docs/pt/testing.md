@@ -9,6 +9,7 @@ matriz completa (Moodle 4.5 → 5.x, PostgreSQL e MariaDB).
 
 | Arquivo de teste | Casos | O que é coberto |
 |-----------------|------:|----------------|
+| `ai_notice_test.php` | 1 | Todo formulário de geração por IA mostra o aviso de privacidade de IA e liga a ele os campos enviados à IA |
 | `backup_restore_test.php` | 8 | Duplicar uma atividade copia o pool de palavras e reconstrói o cache do curso sem criar um item de nota duplicado; toda coluna do `install.xml` de `playercross_attempts` é comparada estaticamente contra os atributos declarados pelo próprio passo de backup, para que uma coluna adicionada depois nunca reverta silenciosamente ao seu padrão na restauração — a proteção adicionada depois que o próprio `win_condition` já esteve faltando nessa lista; o `timemodified` da palavra sobrevive ao backup/restore; uma referência a item do PlayerHUD sobrevive intacta a um "Duplicar atividade" no mesmo curso; um backup/restore completo do curso para um curso novo remapeia a referência para o id do novo item; uma referência a item de outro curso é descartada em vez de continuar apontando para o curso errado; `score` e `rankingpoints` sobrevivem ao backup/restore numa linha de tentativa, mesmo quando divergem entre si; `max_attempts_final_guess`, `gradescoringmode` e `rankingscoringmode` sobrevivem ao backup/restore da própria atividade |
 | `cross_instance_security_test.php` | 4 | O estado de sessão da rodada, buscas de palavra, registros de tentativa e a consulta de histórico de tentativas nunca vazam entre duas instâncias de atividade diferentes, mesmo para o mesmo estudante no mesmo curso |
 | `lib_grant_potential_test.php` | 6 | O callback `playerhud_grant_potential`, usado pela própria estimativa de teto de "XP total no jogo" do PlayerHUD: vazio para uma instância de bloco desconhecida, para uma atividade sem item de recompensa configurado, e para uma atividade ilimitada (espelha a regra antifarming da concessão real); uma atividade limitada retorna uma linha no formato das próprias entradas de detalhamento do PlayerHUD; um item de recompensa pertencente à instância de bloco de outro curso não contribui em nada; duas atividades limitadas no mesmo curso contribuem cada uma com sua própria linha |
@@ -21,7 +22,7 @@ matriz completa (Moodle 4.5 → 5.x, PostgreSQL e MariaDB).
 | `lib_grade_item_update_test.php` | 2 | Uma nota de aprovação configurada é realmente aplicada ao item de nota do gradebook, em vez de ser silenciosamente descartada pelo `grade_update()` do core; passar `'reset'` limpa todas as notas registradas contra o item sem excluir o item em si |
 | `db_upgrade_test.php` | 3 | O passo de upgrade que remove um índice que duplica uma chave estrangeira, rodado pelo `xmldb_playercross_upgrade()` real: uma coluna com dois índices iguais termina com exatamente um, uma coluna sem nenhum ganha o que a chave precisa, e uma coluna com um único índice mantém esse mesmo índice |
 | `uninstall_test.php` | 2 | O gancho de desinstalação apaga só as preferências de usuário com o prefixo do próprio plugin, e não faz nada quando não há nenhuma |
-| **Subtotal** | **74** | |
+| **Subtotal** | **75** | |
 
 ### Testes de Lógica de Negócio (`tests/local/`)
 
@@ -59,7 +60,7 @@ matriz completa (Moodle 4.5 → 5.x, PostgreSQL e MariaDB).
 | `submit_final_guess_test.php` | 7 | Um palpite final errado nunca vaza a palavra-tema; um palpite final correto sozinho não vence a rodada nem revela a palavra-tema (em "ambos obrigatórios"); resolver todos os termos e depois acertar a frase final vence a rodada e revela a palavra-tema; a conta convidado joga uma demo gratuita até vencer sem persistir tentativa nem concessão do PlayerHUD; rejeitado quando a rodada nunca foi realmente iniciada, driblando o custo de rodada do PlayerHUD; esgotar as tentativas da frase-mistério encerra a rodada e sinaliza `finalguessexhausted` na resposta do painel, através do dispatch real do web service |
 | **Subtotal** | **56** | |
 
-| **Total Geral** | **532** | |
+| **Total Geral** | **533** | |
 
 ```bash
 vendor/bin/phpunit --testsuite mod_playercross

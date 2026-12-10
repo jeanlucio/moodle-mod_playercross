@@ -9,6 +9,7 @@ matrix (Moodle 4.5 → 5.x, PostgreSQL & MariaDB).
 
 | Test file | Cases | What is covered |
 |-----------|------:|----------------|
+| `ai_notice_test.php` | 1 | Every AI generation form shows the AI privacy notice and ties the fields sent to the AI to it |
 | `backup_restore_test.php` | 8 | Duplicating an activity copies its word pool and rebuilds the course cache without creating a duplicate grade item; every `install.xml` column of `playercross_attempts` is statically diffed against the backup step's own declared attributes, so a column added later can never silently revert to its default on restore — the regression guard added after `win_condition` itself was once missing from this list; word `timemodified` survives backup/restore; a PlayerHUD item reference survives a same-course "Duplicate activity" unchanged; a full course backup/restore into a new course remaps the reference to the new item's id; a reference to another course's item is dropped rather than kept pointing at the wrong course; `score` and `rankingpoints` both survive backup/restore on an attempt row, even when they diverge; `max_attempts_final_guess`, `gradescoringmode` and `rankingscoringmode` all survive backup/restore on the activity itself |
 | `cross_instance_security_test.php` | 4 | Session round state, word lookups, attempt records, and the attempt-history query never leak between two different activity instances, even for the same student in the same course |
 | `lib_grant_potential_test.php` | 6 | The `playerhud_grant_potential` callback discovered by PlayerHUD's own "Total XP in the game" ceiling estimate: empty for an unrecognised block instance, for an activity with no win-grant item configured, and for an unlimited activity (mirrors the anti-farming rule on the real grant); a bounded activity returns one row shaped like PlayerHUD's own breakdown entries; a win-grant item belonging to a different course's block instance contributes nothing; two bounded activities in the same course each contribute their own row |
@@ -21,7 +22,7 @@ matrix (Moodle 4.5 → 5.x, PostgreSQL & MariaDB).
 | `lib_grade_item_update_test.php` | 2 | A configured pass grade is actually applied to the gradebook item instead of being silently dropped by core's `grade_update()`; passing `'reset'` clears every grade recorded against the item without deleting the item itself |
 | `db_upgrade_test.php` | 3 | The upgrade step that removes an index duplicating a foreign key, run through the real `xmldb_playercross_upgrade()`: a column holding two identical indexes ends with exactly one, a column left with none gets the one its key needs, and a column with a single index keeps that same index |
 | `uninstall_test.php` | 2 | The uninstall hook deletes only the plugin's own prefixed user preferences, and is harmless when there are none |
-| **Subtotal** | **74** | |
+| **Subtotal** | **75** | |
 
 ### Local Business-Logic Tests (`tests/local/`)
 
@@ -59,7 +60,7 @@ matrix (Moodle 4.5 → 5.x, PostgreSQL & MariaDB).
 | `submit_final_guess_test.php` | 7 | A wrong final guess never leaks the theme word; a correct final guess alone does not win the round or reveal the theme word (under "both required"); resolving all terms and then guessing the final phrase wins the round and reveals the theme word; the guest account plays a free demo through to a win without persisting an attempt or a PlayerHUD grant; rejected when the round was never actually started, bypassing the PlayerHUD round cost; exhausting the mystery phrase's own attempts ends the round and flags `finalguessexhausted` in the panel response, through the real web service dispatch path |
 | **Subtotal** | **56** | |
 
-| **Grand Total** | **532** | |
+| **Grand Total** | **533** | |
 
 ```bash
 vendor/bin/phpunit --testsuite mod_playercross

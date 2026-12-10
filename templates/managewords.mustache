@@ -229,8 +229,12 @@
                 id="playercross-aitopic"
                 name="aitopic"
                 class="form-control"
+                aria-describedby="playercross-ai-notice"
                 required
             >
+            <p class="alert alert-info py-1 px-2 small mt-2 mb-0" role="note" id="playercross-ai-notice">
+                {{#str}} ai_privacy_notice, mod_playercross {{/str}}
+            </p>
 
             <label for="playercross-aicount" class="form-label mt-2">{{aigeneratecount}}</label>
             <input
