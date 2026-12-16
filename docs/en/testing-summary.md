@@ -37,13 +37,13 @@ matrix (Moodle 4.5 → 5.x, PostgreSQL & MariaDB).
 | `intro_service_test.php` | 5 |
 | `puzzle_builder_test.php` | 9 |
 | `ranking_preferences_test.php` | 4 |
-| `ranking_service_test.php` | 13 |
+| `ranking_service_test.php` | 14 |
 | `round_presenter_test.php` | 61 |
 | `round_service_test.php` | 67 |
 | `view_page_service_test.php` | 45 |
 | `word_normalizer_test.php` | 38 |
 | `words_repository_test.php` | 67 |
-| **Subtotal** | **402** |
+| **Subtotal** | **403** |
 
 ### Web Services Tests (`tests/external/`)
 
@@ -60,7 +60,7 @@ matrix (Moodle 4.5 → 5.x, PostgreSQL & MariaDB).
 | `submit_final_guess_test.php` | 7 |
 | **Subtotal** | **56** |
 
-| **Grand Total** | **533** |
+| **Grand Total** | **534** |
 
 ```bash
 vendor/bin/phpunit --testsuite mod_playercross

@@ -159,8 +159,8 @@ class attempts_history_service {
     /**
      * Resolves the group-membership filter for the current viewer of the
      * teacher/manager-facing report — the SEPARATEGROUPS counterpart of
-     * ranking_service::resolve_user_filter(), with the moodle/site:accessallgroups
-     * override that a manage/report-viewing role can legitimately hold.
+     * ranking_service::resolve_user_filter(), with the same moodle/site:accessallgroups
+     * override, which a manage/report-viewing role can legitimately hold.
      *
      * Returns null when no filter is needed (every student's rows visible). Returns
      * an array of user ids — members of every group the viewer themselves belongs

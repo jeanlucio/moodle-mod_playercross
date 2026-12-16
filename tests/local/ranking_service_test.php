@@ -259,6 +259,40 @@ final class ranking_service_test extends \advanced_testcase {
     }
 
     /**
+     * With SEPARATEGROUPS, staff in no group read the whole ranking when their role has
+     * moodle/site:accessallgroups (editing teacher and manager by default), and an empty one without it.
+     *
+     * @return void
+     */
+    public function test_get_ranking_separategroups_staff_with_accessallgroups_see_everyone(): void {
+        global $DB;
+
+        $DB->set_field('course_modules', 'groupmode', SEPARATEGROUPS, ['id' => $this->cm->id]);
+        $this->cm = get_coursemodule_from_instance(
+            'playercross',
+            $this->instance->id,
+            $this->course->id,
+            false,
+            MUST_EXIST
+        );
+
+        $generator = $this->getDataGenerator();
+        foreach ([50, 40] as $points) {
+            $group = $generator->create_group(['courseid' => $this->course->id]);
+            $student = $generator->create_and_enrol($this->course, 'student');
+            $generator->create_group_member(['groupid' => $group->id, 'userid' => $student->id]);
+            $this->add_attempt($student, $points);
+        }
+
+        foreach (['editingteacher' => 2, 'manager' => 2, 'teacher' => 0] as $role => $expected) {
+            $viewer = $generator->create_and_enrol($this->course, $role);
+            $ranking = ranking_service::get_ranking($this->instance, $this->cm, (int)$viewer->id);
+            $this->assertCount($expected, $ranking['rows'], $role);
+            $this->assertSame($expected === 0, $ranking['isempty'], $role);
+        }
+    }
+
+    /**
      * With SEPARATEGROUPS, a user who belongs to more than one group sees the union
      * of every one of those groups' members — a teammate shared between two of the
      * user's own groups must appear only once, not be dropped or duplicated. This is

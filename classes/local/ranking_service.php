@@ -169,7 +169,8 @@ class ranking_service {
      * Resolves the user id filter based on groupmode.
      *
      * Returns null when no filter is needed (all course users visible).
-     * Returns an array of user ids when SEPARATEGROUPS is active.
+     * Returns an array of user ids when SEPARATEGROUPS is active and the viewer lacks
+     * moodle/site:accessallgroups — a teacher or manager in no group reads the whole ranking.
      *
      * Bulk-loads every group's membership in a single query via
      * groups_get_members_ids_sql() instead of calling groups_get_members() once per
@@ -185,7 +186,8 @@ class ranking_service {
         global $DB;
 
         $groupmode = groups_get_activity_groupmode($cm);
-        if ($groupmode != SEPARATEGROUPS) {
+        $context = \context_module::instance($cm->id);
+        if ($groupmode != SEPARATEGROUPS || has_capability('moodle/site:accessallgroups', $context, $userid)) {
             return null;
         }
 
