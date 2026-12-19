@@ -167,6 +167,7 @@ class restore_playercross_activity_structure_step extends restore_activity_struc
         global $DB;
 
         $data = (object)$data;
+        $oldid = $data->id;
 
         $data->playercrossid = $this->get_new_parentid('playercross');
         $data->timecreated = $this->apply_date_offset($data->timecreated);
@@ -180,7 +181,9 @@ class restore_playercross_activity_structure_step extends restore_activity_struc
             return;
         }
 
-        $DB->insert_record('playercross_attempts', $data);
+        $newid = $DB->insert_record('playercross_attempts', $data);
+        // The "round completed" log points at its attempt: restored logs are remapped through this.
+        $this->set_mapping('playercross_attempts', $oldid, $newid);
     }
 
     /**

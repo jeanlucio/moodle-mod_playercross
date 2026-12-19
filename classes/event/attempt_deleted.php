@@ -73,4 +73,9 @@ class attempt_deleted extends \core\event\base {
         // for a course restore to remap it onto.
         return ['db' => 'playercross_attempts', 'restore' => self::NOT_MAPPED];
     }
+
+    #[\Override]
+    public static function get_other_mapping(): array {
+        return ['playercrossid' => ['db' => 'playercross', 'restore' => 'playercross']];
+    }
 }
