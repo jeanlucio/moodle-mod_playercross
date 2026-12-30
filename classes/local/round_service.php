@@ -237,6 +237,19 @@ class round_service {
     }
 
     /**
+     * Returns how many seconds are left before the user can start another round, or 0 when no cooldown is active.
+     *
+     * The browser counts from this instead of from the timestamp, so a device whose clock is wrong waits the same time.
+     *
+     * @param \stdClass $instance Activity instance.
+     * @param int $userid User id.
+     * @return int
+     */
+    public static function compute_cooldown_remaining(\stdClass $instance, int $userid): int {
+        return max(0, self::compute_cooldown_until($instance, $userid) - time());
+    }
+
+    /**
      * Counts how many rounds count against a user's round limit for this instance.
      *
      * Deliberately unfiltered by timefinished: a reservation still open right now (in

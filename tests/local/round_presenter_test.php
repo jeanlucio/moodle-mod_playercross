@@ -974,7 +974,7 @@ final class round_presenter_test extends \advanced_testcase {
         $context = round_presenter::build_round_result_context($instance, $cm, $state, 1, false);
 
         $this->assertSame('', $context['revealthemeword']);
-        $this->assertSame(0, $context['cooldownuntil']);
+        $this->assertSame(0, $context['cooldownremaining']);
         $this->assertSame('', $context['roundsplayedlabel']);
         $this->assertFalse($context['showscoreachieved']);
         $this->assertFalse($context['showranking']);
@@ -999,7 +999,8 @@ final class round_presenter_test extends \advanced_testcase {
         $context = round_presenter::build_round_result_context($instance, $cm, $state, $user->id, true);
 
         $this->assertSame('ESCOLA', $context['revealthemeword']);
-        $this->assertGreaterThan(time(), $context['cooldownuntil']);
+        $this->assertGreaterThan(0, $context['cooldownremaining']);
+        $this->assertLessThan(DAYSECS, $context['cooldownremaining']);
         $this->assertTrue($context['cooldownactive']);
         $this->assertSame("Rounds played: 1 / \u{221E}.", $context['roundsplayedlabel']);
         $this->assertNotSame('', $context['resulttermslabel']);
@@ -1048,14 +1049,14 @@ final class round_presenter_test extends \advanced_testcase {
 
         $before = round_presenter::build_round_result_context($instance, $cm, $state, $user->id, true);
         $this->assertTrue($before['cooldownactive']);
-        $this->assertGreaterThan(time() + 3600, $before['cooldownuntil']);
+        $this->assertGreaterThan(3600, $before['cooldownremaining']);
 
         $DB->set_field('playercross', 'cooldown_seconds', 0, ['id' => $instance->id]);
         $instance = $DB->get_record('playercross', ['id' => $instance->id], '*', MUST_EXIST);
 
         $after = round_presenter::build_round_result_context($instance, $cm, $state, $user->id, true);
         $this->assertFalse($after['cooldownactive']);
-        $this->assertSame(0, $after['cooldownuntil']);
+        $this->assertSame(0, $after['cooldownremaining']);
     }
 
     /**

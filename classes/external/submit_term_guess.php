@@ -153,7 +153,7 @@ class submit_term_guess extends external_api {
             'showscoreachieved'      => new external_value(PARAM_BOOL, 'Whether the achieved-score line is shown'),
             'scoreachieved'          => new external_value(PARAM_TEXT, 'Score achieved, formatted to 2 decimals'),
             'scoreachievedlabel'     => new external_value(PARAM_TEXT, 'Label for the achieved score'),
-            'cooldownuntil'          => new external_value(PARAM_INT, 'Cooldown expiry epoch, 0 if inactive'),
+            'cooldownremaining'      => new external_value(PARAM_INT, 'Seconds left of the cooldown, 0 if inactive'),
             'cooldowntext'           => new external_value(PARAM_TEXT, 'Formatted cooldown countdown text'),
             'cooldowncountdownlabel' => new external_value(PARAM_TEXT, 'Label for the cooldown countdown'),
             'cooldownactive'         => new external_value(PARAM_BOOL, 'Whether a cooldown is currently active'),
