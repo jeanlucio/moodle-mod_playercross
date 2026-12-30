@@ -44,7 +44,7 @@ PlayerCross never contacts an AI provider directly.
   PlayerCross; AI generation is entirely opt-in.
 
 Full disclosure:
-[Security & Compliance](https://jeanlucio.github.io/moodle-mod_playercross/#security).
+[Security & Privacy](https://jeanlucio.github.io/moodle-mod_playercross/#security).
 
 ### 📦 Requirements
 
@@ -120,7 +120,7 @@ subsistema `core_ai` do Moodle — o PlayerCross nunca contata um provedor de IA
   usar o PlayerCross; a geração por IA é totalmente opcional.
 
 Divulgação completa:
-[Segurança e Conformidade](https://jeanlucio.github.io/moodle-mod_playercross/pt.html#security).
+[Segurança e Privacidade](https://jeanlucio.github.io/moodle-mod_playercross/pt.html#security).
 
 ### 📦 Requisitos
 

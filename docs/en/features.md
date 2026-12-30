@@ -49,4 +49,4 @@
 * 🛡️ **Safe Cross-Course Integration:** Every PlayerHUD item reference is validated against the course's own block instance, never a stale or another course's item — even after backup/restore or course duplication.
 * 🔔 **PlayerHUD Dependency Awareness:** When PlayerHUD is installed on the site but hasn't been added to the current course yet, the settings form explains that the integration will appear once the block is added. When the block_playerhud plugin isn't installed anywhere on the site, the site administrator sees an equivalent notice on the plugin's own settings page.
 * 📦 **Backup & Restore:** Full Moodle 2 backup/restore support, including the "Duplicate activity" action, word pool, attempts, user/glossary id remapping, and safe PlayerHUD item remapping.
-* 🔐 **Privacy API:** GDPR/LGPD compliant — complete data export and deletion for all stored personal data.
+* 🔐 **Privacy API:** complete export and deletion of all stored personal data, so the institution can answer data requests.

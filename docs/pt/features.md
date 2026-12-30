@@ -49,4 +49,4 @@
 * 🛡️ **Integração segura entre cursos:** Toda referência a item do PlayerHUD é validada contra a instância de bloco do próprio curso, nunca um item obsoleto ou de outro curso — mesmo após backup/restore ou duplicação de curso.
 * 🔔 **Reconhecimento de dependência do PlayerHUD:** Quando o PlayerHUD está instalado no site mas ainda não foi adicionado ao curso atual, o formulário de configuração explica que a integração vai aparecer assim que o bloco for adicionado. Quando o plugin block_playerhud não está instalado em lugar nenhum do site, o administrador do site vê um aviso equivalente na própria página de configurações do plugin.
 * 📦 **Backup e Restauração:** Suporte completo a backup/restore Moodle 2, incluindo a ação "Duplicar atividade", o pool de palavras, tentativas, remapeamento de id de glossário e usuário, e remapeamento seguro de itens do PlayerHUD.
-* 🔐 **API de Privacidade:** Compatível com LGPD/GDPR — exportação e exclusão completas de todos os dados pessoais armazenados.
+* 🔐 **API de Privacidade:** exportação e exclusão completas de todos os dados pessoais armazenados, para a instituição atender às solicitações dos titulares.
