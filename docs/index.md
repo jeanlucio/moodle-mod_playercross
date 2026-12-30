@@ -22,6 +22,11 @@ reveals the letters it shares with every other pending term and with the mystery
 
 <p class="page-hint">👈 Use the sidebar to jump to any section on this page.</p>
 
+<div class="video-embed">
+  <iframe src="https://www.youtube-nocookie.com/embed/OyE69CNshSg" title="PlayerCross — Moodle Plugin Walkthrough (English)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
+<p class="video-caption">🎬 <a href="https://youtu.be/OyE69CNshSg" target="_blank" rel="noopener">Watch on YouTube (English)</a> · <a href="https://youtu.be/gqXJc4BdROQ" target="_blank" rel="noopener">Assistir em Português</a></p>
+
 ---
 
 <span id="features"></span>

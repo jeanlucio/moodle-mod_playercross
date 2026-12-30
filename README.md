@@ -26,6 +26,8 @@ Designed around **retrieval practice** and **spaced repetition**, with an added 
 
 📚 **[Full documentation](https://jeanlucio.github.io/moodle-mod_playercross/)** — features, educational purpose, the PlayerGames ecosystem, usage guide, grading & ranking model, the full 532-case PHPUnit suite (91% line coverage) plus a 40-scenario Behat suite, and security details.
 
+🎬 **[Demo video (YouTube)](https://youtu.be/OyE69CNshSg)** — 3-minute walkthrough of the plugin ([also in Portuguese](https://youtu.be/gqXJc4BdROQ)).
+
 ### 🔒 Third-party Service Disclosure
 
 AI word generation is **optional** and disabled by default. When used, the activity topic
@@ -99,6 +101,8 @@ A atividade integra-se com o **Glossário** do curso (palavras e definições s�
 Baseado na **prática de recuperação** e na **repetição espaçada**, com uma camada adicional de **aprendizagem associativa** — o estudante precisa manter vários conceitos em mente ao mesmo tempo e perceber como se conectam por meio de letras compartilhadas.
 
 📚 **[Documentação completa](https://jeanlucio.github.io/moodle-mod_playercross/pt.html)** — funcionalidades, finalidade educacional, ecossistema PlayerGames, guia de uso, modelo de nota e ranking, a suíte completa de 534 testes PHPUnit (91% de cobertura de linhas) mais uma suíte Behat de 40 cenários, e detalhes de segurança.
+
+🎬 **[Vídeo demonstrativo (YouTube)](https://youtu.be/gqXJc4BdROQ)** — visão geral de 3 minutos do plugin ([também em inglês](https://youtu.be/OyE69CNshSg)).
 
 ### 🔒 Divulgação de Serviço de Terceiros
 
